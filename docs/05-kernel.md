@@ -22,13 +22,19 @@ Knobs (read the top of `kernel.mk` on your branch for the authoritative list):
 
 ```make
 TARGET_KERNEL_SOURCE := kernel/samsung/universal9611
-TARGET_KERNEL_CONFIG := a50s_defconfig            # can be a list: base + fragments
-TARGET_KERNEL_CLANG_COMPILE := true               # default on recent branches
-TARGET_KERNEL_CLANG_VERSION := r416183b           # pin if newest clang breaks the build
-TARGET_KERNEL_NO_GCC := true                      # pure LLVM (needs a kernel that supports it)
-TARGET_KERNEL_LLVM_BINUTILS := false              # use GNU as/ld if LLVM IAS/lld breaks an old kernel
+# can be a list: base + fragments
+TARGET_KERNEL_CONFIG := a50s_defconfig
+# default on recent branches
+TARGET_KERNEL_CLANG_COMPILE := true
+# pin if newest clang breaks the build
+TARGET_KERNEL_CLANG_VERSION := r416183b
+# pure LLVM (needs a kernel that supports it)
+TARGET_KERNEL_NO_GCC := true
+# use GNU as/ld if LLVM IAS/lld breaks an old kernel
+TARGET_KERNEL_LLVM_BINUTILS := false
 TARGET_KERNEL_ADDITIONAL_FLAGS := DTC_EXT=$(shell pwd)/prebuilts/misc/linux-x86/dtc/dtc
-BOARD_KERNEL_IMAGE_NAME := Image                  # or Image.gz / Image.gz-dtb
+# or Image.gz / Image.gz-dtb
+BOARD_KERNEL_IMAGE_NAME := Image
 ```
 
 Build the kernel standalone first to separate kernel problems from tree problems:
@@ -84,7 +90,8 @@ Depending on what §01.4 told you:
 ```make
 # dtb inside boot.img (header v2+)
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_OUT)/arch/arm64/boot/dts/exynos   # or prebuilt
+# or prebuilt
+BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_OUT)/arch/arm64/boot/dts/exynos
 # separate dtbo partition
 BOARD_KERNEL_SEPARATED_DTBO := true
 BOARD_DTBOIMG_PARTITION_SIZE := <from PIT>
@@ -103,7 +110,8 @@ sure every hardware revision that exists in the field has an entry.
 If the source kernel doesn't boot yet, separate the problems:
 
 ```make
-TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image     # stock kernel from boot.img
+# stock kernel from boot.img
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image
 BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
 ```
 

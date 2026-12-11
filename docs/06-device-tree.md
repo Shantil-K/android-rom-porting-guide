@@ -65,8 +65,10 @@ TARGET_2ND_CPU_VARIANT := generic
 TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 
 # --- Platform ---
-TARGET_BOARD_PLATFORM := universal9611      # = ro.board.platform
-TARGET_BOOTLOADER_BOARD_NAME := exynos9611  # = ro.product.board
+# = ro.board.platform
+TARGET_BOARD_PLATFORM := universal9611
+# = ro.product.board
+TARGET_BOOTLOADER_BOARD_NAME := exynos9611
 TARGET_NO_BOOTLOADER := true
 TARGET_NO_RADIOIMAGE := true
 
@@ -78,7 +80,8 @@ BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x01000000
 BOARD_KERNEL_TAGS_OFFSET := 0x00000100
 BOARD_DTB_OFFSET := 0x00000000
-BOARD_KERNEL_CMDLINE := androidboot.selinux=permissive          # bring-up only
+# bring-up only
+BOARD_KERNEL_CMDLINE := androidboot.selinux=permissive
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION) \
     --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
     --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --dtb_offset $(BOARD_DTB_OFFSET) \
@@ -100,8 +103,10 @@ BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
-BOARD_BUILD_SYSTEM_ROOT_IMAGE := true        # launched with 9 on A-only; removed in later AOSP — see ch. 12
-BOARD_ROOT_EXTRA_FOLDERS := efs omr keydata keyrefuge   # Samsung mountpoints referenced by stock fstab/rc
+# launched with 9 on A-only; removed in later AOSP — see ch. 12
+BOARD_BUILD_SYSTEM_ROOT_IMAGE := true
+# Samsung mountpoints referenced by stock fstab/rc
+BOARD_ROOT_EXTRA_FOLDERS := efs omr keydata keyrefuge
 BOARD_ROOT_EXTRA_SYMLINKS := …
 
 # Product/system_ext: put them inside system on devices without those partitions
@@ -112,7 +117,8 @@ TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
 TARGET_RECOVERY_FSTAB := $(COMMON_PATH)/rootdir/etc/fstab.exynos9611
 TARGET_RECOVERY_PIXEL_FORMAT := ABGR_8888
 TARGET_USERIMAGES_USE_F2FS := true
-BOARD_HAS_DOWNLOAD_MODE := true          # Lineage recovery: "Reboot to download mode"
+# Lineage recovery: "Reboot to download mode"
+BOARD_HAS_DOWNLOAD_MODE := true
 
 # --- AVB ---
 BOARD_AVB_ENABLE := false
@@ -123,7 +129,8 @@ DEVICE_MATRIX_FILE := $(COMMON_PATH)/compatibility_matrix.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
     $(COMMON_PATH)/framework_compatibility_matrix.xml \
     vendor/lineage/config/device_framework_matrix.xml
-PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false   # old kernel vs new framework kernel matrix
+# old kernel vs new framework kernel matrix
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 # --- Props ---
 TARGET_SYSTEM_PROP += $(COMMON_PATH)/system.prop
@@ -137,12 +144,15 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/private
 
 # --- Hardware flags consumed by AOSP/Lineage modules ---
 BOARD_HAVE_BLUETOOTH := true
-BOARD_WLAN_DEVICE := slsi                   # or bcmdhd — check stock wlan driver/kernel module
+# or bcmdhd — check stock wlan driver/kernel module
+BOARD_WLAN_DEVICE := slsi
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD_HOSTAPD_DRIVER := NL80211
-WIFI_DRIVER_FW_PATH_PARAM := "/sys/module/…/parameters/firmware_path"   # from stock wifi HAL / props
-TARGET_SEC_FP_HAS_FINGERPRINT_GESTURES := true   # consumed by hardware/samsung fingerprint, if applicable
+# from stock wifi HAL / props
+WIFI_DRIVER_FW_PATH_PARAM := "/sys/module/…/parameters/firmware_path"
+# consumed by hardware/samsung fingerprint, if applicable
+TARGET_SEC_FP_HAS_FINGERPRINT_GESTURES := true
 ```
 
 Read every variable you copy from a sister tree: `grep -rn VAR_NAME build/ vendor/lineage/ hardware/`
@@ -152,8 +162,10 @@ shows what consumes it. If nothing consumes it on your branch, delete it.
 
 ```make
 PRODUCT_SHIPPING_API_LEVEL := 28
-PRODUCT_TARGET_VNDK_VERSION := 30            # pre-Android 15 branches; see ch. 12
-PRODUCT_EXTRA_VNDK_VERSIONS := 30            # include VNDK-30 snapshot/APEX for the prebuilt vendor libs
+# pre-Android 15 branches; see ch. 12
+PRODUCT_TARGET_VNDK_VERSION := 30
+# include VNDK-30 snapshot/APEX for the prebuilt vendor libs
+PRODUCT_EXTRA_VNDK_VERSIONS := 30
 
 # Display
 TARGET_SCREEN_HEIGHT := 2340
@@ -183,8 +195,10 @@ PRODUCT_COPY_FILES += \
     …
 
 # Overlays
-DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-lineage   # static overlays (old style)
-PRODUCT_PACKAGES += FrameworksResA50s SystemUIResA50s       # RROs (preferred)
+# static overlays (old style)
+DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay-lineage
+# RROs (preferred)
+PRODUCT_PACKAGES += FrameworksResA50s SystemUIResA50s
 
 # Soong namespaces so hardware/samsung modules are visible
 PRODUCT_SOONG_NAMESPACES += $(LOCAL_PATH) hardware/samsung hardware/samsung/aidl/power-libperfmgr
