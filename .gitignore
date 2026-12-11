@@ -1,0 +1,8 @@
+# Never commit firmware, images or build output
+*.img
+*.lz4
+*.tar
+*.tar.md5
+*.zip
+out/
+dump/

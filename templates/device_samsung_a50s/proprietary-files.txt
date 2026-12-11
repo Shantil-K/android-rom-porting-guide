@@ -1,0 +1,24 @@
+# proprietary-files.txt — blobs copied from the stock firmware by extract-files.sh
+#
+# Format:  path/inside/dump[:destination][;options]
+# A leading "-" means "also build as a prebuilt module" (needed for apps/libs
+# referenced by PRODUCT_PACKAGES).
+#
+# How to fill this list:
+#   1. Start from a sister device's list (same SoC).
+#   2. Check each file exists in YOUR dump:   find /path/to/dump -name "libfoo.so"
+#   3. Boot, read logcat for "dlopen failed ... not found", add what's missing.
+#   4. Find a blob's dependencies:  readelf -d vendor/lib64/libfoo.so | grep NEEDED
+
+# Example entries (illustrative, verify against your firmware):
+
+# Audio
+# vendor/lib/hw/audio.primary.exynos9611.so
+# vendor/lib64/hw/audio.primary.exynos9611.so
+
+# Graphics (Mali GPU)
+# vendor/lib64/egl/libGLES_mali.so
+
+# Fingerprint
+# vendor/bin/hw/vendor.samsung.hardware.biometrics.fingerprint@3.0-service
+# vendor/etc/init/vendor.samsung.hardware.biometrics.fingerprint@3.0-service.rc
