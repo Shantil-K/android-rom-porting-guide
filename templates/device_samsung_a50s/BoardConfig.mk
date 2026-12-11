@@ -1,6 +1,6 @@
 #
-# BoardConfig.mk — HOW to build: architecture, kernel, partitions, recovery, security.
-# Wrong values here are the #1 cause of "doesn't boot". Verify each TODO on your phone.
+# BoardConfig.mk skeleton — every TODO is explained in docs/06-device-tree.md (6.2),
+# with the source of each value in docs/01-recon-and-firmware.md.
 #
 
 DEVICE_PATH := device/samsung/a50s
@@ -64,7 +64,7 @@ BOARD_AVB_ENABLE := false
 
 # ---------- Treble / VINTF ----------
 DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
-BOARD_VNDK_VERSION := current
+BOARD_VNDK_VERSION := current      # removed on Android 15+ branches — see docs/12-uprev.md
 
 # ---------- SELinux ----------
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor

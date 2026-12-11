@@ -1,106 +1,56 @@
-# Android ROM Porting Guide (for absolute beginners)
+# Porting LineageOS / AOSP-based ROMs to unsupported devices
 
-A step-by-step, no-shortcuts guide to building a custom Android ROM (LineageOS or any
-other AOSP-based ROM) **from source**, for a phone that has **no official support**.
-The running example is the **Samsung Galaxy A50s (SM-A507F, codename `a50s`, Exynos 9611)**,
-but every step is written so you can repeat it for any device.
+A detailed, practical guide to bringing up an AOSP-based ROM (LineageOS used as the
+reference) on a device without official support: from dissecting the stock firmware
+to building the kernel, writing the device tree, fixing up proprietary blobs, writing
+sepolicy, debugging the first boots, bringing up each subsystem, moving to newer
+Android versions on an old vendor, and signing releases.
 
-The goal is that you can do this **on your own**: every chapter tells you *where the
-information comes from* (official docs, source code, logs, your own phone), so you can
-look things up and debug problems yourself instead of guessing.
+The running example is the **Samsung Galaxy A50s (SM-A507F, `a50s`, Exynos 9611 /
+`universal9611`, launched on Android 9, last stock Android 11)**. Everything Samsung-
+or Exynos-specific is marked as such; the method is the same for any Treble device.
 
-> ⚠️ **Read this first.** Unlocking the bootloader on a Samsung phone permanently trips
-> Knox (Samsung Pay, Secure Folder and some banking apps stop working forever) and
-> **wipes all your data**. Flashing the wrong file can soft-brick the phone. You do this
-> at your own risk. Always keep a copy of your stock firmware so you can go back.
+> Unlocking a Samsung bootloader permanently blows the Knox e-fuse (0x1) and wipes
+> userdata. Keep the full stock firmware and a TWRP backup of `efs`/`sec_efs` before
+> you touch anything.
 
----
+## Chapters
 
-## First, what does "ROM" actually mean here?
-
-| Term | What it is | Can you build it from source? |
+| # | Chapter | What you get out of it |
 |---|---|---|
-| **Stock ROM** | The firmware your phone shipped with (Samsung One UI) | **No.** It is closed source. You can only download and reflash it. Samsung *does* publish the **kernel** source. |
-| **AOSP** | Google's open-source Android | Yes |
-| **Custom ROM** (LineageOS, crDroid, PixelOS, …) | AOSP + extra features | Yes |
-| **GSI** (Generic System Image) | One prebuilt `system.img` that boots on any Treble phone | You can download or build it |
+| 01 | [Recon & firmware dissection](docs/01-recon-and-firmware.md) | Every fact the tree needs, pulled from the device and stock firmware: props, PIT/partition sizes, boot image header, dtb/dtbo, fstab, VINTF manifest, init scripts, HAL list |
+| 02 | [Samsung bootloader, AVB & flashing internals](docs/02-samsung-flashing-internals.md) | Odin/Heimdall, PIT, vbmeta flags, RMM/KG, stock recovery restore, encryption, building flashable tars |
+| 03 | [Choosing a strategy](docs/03-strategy.md) | GSI vs. system-only build on stock vendor vs. full vendor build; choosing the branch from your VNDK level; reusing sister-device trees |
+| 04 | [Source & manifests](docs/04-source-and-manifests.md) | `repo` setup, local manifests, `lineage.dependencies`, keeping forks rebased |
+| 05 | [Kernel](docs/05-kernel.md) | Samsung kernel source, toolchains, disabling RKP/DEFEX/Knox bits, inline kernel build in AOSP, dtb/dtbo, backports needed for newer Android |
+| 06 | [Device tree](docs/06-device-tree.md) | Every file of the tree, line by line: BoardConfig, device.mk, product makefile, VINTF, props, overlays/RROs, rootdir, fstab |
+| 07 | [Proprietary blobs](docs/07-proprietary-blobs.md) | `proprietary-files.txt` syntax, `extract-files`, `blob_fixup`, patchelf, shims, prebuilt vendor image |
+| 08 | [SELinux](docs/08-sepolicy.md) | Bring-up permissive, collecting denials, writing correct policy, neverallows, vendor policy compatibility |
+| 09 | [Build & iterate](docs/09-build-and-iterate.md) | lunch/release configs, partial builds, fast push/remount loop, build error triage |
+| 10 | [First-boot debugging](docs/10-first-boot-debugging.md) | Bootloader → kernel → init → zygote → system_server → boot complete; how to get logs at each stage on a Samsung |
+| 11 | [Subsystem bring-up](docs/11-subsystem-bringup.md) | Display/graphics, audio, RIL/IMS, Wi-Fi, BT, camera, fingerprint (UDFPS), sensors, NFC, GNSS, power/deep sleep, charging |
+| 12 | [Uprev: newer Android on an old vendor](docs/12-uprev.md) | VNDK snapshots, FCM levels, removed HALs, kernel requirements (BPF, PSI), shims |
+| 13 | [Release: signing & OTA](docs/13-release.md) | Release keys, signed target-files, OTA packages, updater JSON, GPL obligations |
 
-So "building a ROM from scratch" in practice means: **take AOSP/LineageOS source + add
-the pieces that are specific to your phone (device tree, kernel, vendor blobs) + compile.**
-Those phone-specific pieces are what "porting" really is.
+Also:
 
----
+- [`devices/samsung-a50s/`](devices/samsung-a50s/README.md) — A50s notes, existing community work, and a bring-up checklist
+- [`templates/device_samsung_a50s/`](templates/device_samsung_a50s) — a skeleton tree with every value annotated with where it comes from
+- [`scripts/device-info.sh`](scripts/device-info.sh) — dump everything relevant from a live device
+- [`scripts/unpack-samsung-fw.sh`](scripts/unpack-samsung-fw.sh) — unpack a Samsung firmware AP into raw, mountable images + boot image params
+- [`scripts/setup-build-env.sh`](scripts/setup-build-env.sh) — host dependencies (Debian/Ubuntu/Mint)
 
-## The roadmap
+## Ground truth
 
-```
- ┌───────────────────────────┐
- │ 1. Learn the vocabulary    │  docs/00-glossary.md
- └─────────────┬─────────────┘
- ┌─────────────▼─────────────┐
- │ 2. Get the right PC        │  docs/01-prerequisites.md
- └─────────────┬─────────────┘
- ┌─────────────▼─────────────┐
- │ 3. Study your phone        │  docs/02-know-your-device.md
- └─────────────┬─────────────┘
- ┌─────────────▼─────────────┐
- │ 4. Unlock + custom recovery│  docs/03-unlock-and-recovery.md
- └─────────────┬─────────────┘
-               │
-     ┌─────────┴──────────┐
-     ▼                    ▼
- EASY PATH            REAL PATH
- Flash a GSI          Build from source
- docs/04-gsi.md       ┌──────────────────────────────┐
-                      │ 5. Build environment          │ docs/05-build-environment.md
-                      │ 6. Download source (repo)     │ docs/06-sync-source.md
-                      │ 7. Device tree/kernel/vendor  │ docs/07-device-tree.md
-                      │ 8. Compile                    │ docs/08-compile.md
-                      │ 9. Flash, boot, debug         │ docs/09-flash-and-debug.md
-                      └──────────────────────────────┘
-               │
- ┌─────────────▼─────────────┐
- │ 10. Solving problems alone │  docs/10-debug-without-help.md
- └───────────────────────────┘
-```
+When this guide and upstream disagree, upstream wins:
 
-**Strong advice:** do the easy path (GSI) first. It teaches you unlocking, flashing and
-recovering from a bad flash in an afternoon, before you invest days in a source build.
-
-## Repository layout
-
-```
-docs/                       The guide, chapter by chapter
-devices/samsung-a50s/       Worked example: everything specific to the Galaxy A50s
-templates/device_samsung_a50s/
-                            A commented skeleton device tree you can copy and adapt
-scripts/
-  setup-build-env.sh        Installs build dependencies on Ubuntu/Debian/Mint
-  device-info.sh            Reads the facts you need from your phone over adb
-```
-
-## Realistic time and hardware budget
-
-| | Minimum | Comfortable |
-|---|---|---|
-| RAM | 16 GB (+ 32 GB swap/zram) | 32–64 GB |
-| Free disk (SSD!) | 300 GB | 500 GB+ |
-| CPU | 4 cores | 8+ cores |
-| First source download | ~100 GB, hours | |
-| First full build | 4–10 h | 1–2 h |
-| Your first *booting* port | days to weeks | |
-
-## Official sources this guide is based on
-
-Bookmark these. They are the "ground truth" you check whenever something here goes out of date.
-
-- AOSP docs: https://source.android.com
-- LineageOS wiki and build guides: https://wiki.lineageos.org (pick any officially supported device → "Build for yourself")
-- LineageOS source: https://github.com/LineageOS
-- Project Treble / GSI docs: https://source.android.com/docs/core/tests/vts/gsi
-- Samsung kernel source: https://opensource.samsung.com (search your model, e.g. `SM-A507F`)
-- XDA Forums, device section for your phone: https://xdaforums.com
+- AOSP: https://source.android.com, code search: https://cs.android.com
+- LineageOS build guides (any official device → *Build for yourself*), and
+  `vendor/lineage/build/tasks/kernel.mk`, `tools/extract-utils/` in the source tree
+- Official Samsung trees in https://github.com/LineageOS (search `samsung`) — the best
+  reference for how Samsung-specific problems are solved upstream
+- Samsung kernel sources: https://opensource.samsung.com
 
 ## License
 
-Documentation: CC BY-SA 4.0. Scripts and templates: Apache-2.0 (same as AOSP).
+Docs CC BY-SA 4.0; scripts and templates Apache-2.0.
