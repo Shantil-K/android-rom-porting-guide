@@ -73,10 +73,16 @@ break or block a custom ROM. Typical set to turn **off** (names vary by kernel; 
 And turn **on** what Android/your debugging needs:
 
 ```
-CONFIG_IKCONFIG=y CONFIG_IKCONFIG_PROC=y        # /proc/config.gz: lets you verify what's actually running
-CONFIG_PSTORE=y CONFIG_PSTORE_CONSOLE=y CONFIG_PSTORE_RAM=y CONFIG_PSTORE_PMSG=y
-                                                # ramoops; needs a reserved-memory node in DTS (ch. 10)
-CONFIG_DEBUG_FS=y                               # wakeup_sources, clk, etc. during bring-up
+# /proc/config.gz: lets you verify what's actually running
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y
+# ramoops; needs a reserved-memory node in DTS (ch. 10)
+CONFIG_PSTORE=y
+CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_RAM=y
+CONFIG_PSTORE_PMSG=y
+# wakeup_sources, clk, etc. during bring-up
+CONFIG_DEBUG_FS=y
 ```
 
 Generate with `make savedefconfig` after editing via `menuconfig`, so the defconfig
